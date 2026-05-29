@@ -1,3 +1,4 @@
+import { truncateToWidth } from "@earendil-works/pi-tui";
 import type { StatusLineCommandConfig } from "./types";
 
 const UI_KEY = "pi-statusline";
@@ -7,62 +8,13 @@ function padLines(lines: string[], padding: number): string[] {
   return lines.length === 0 ? [""] : lines.map((line) => `${pad}${line}`);
 }
 
-function skipAnsiSequence(line: string, start: number): number {
-  const next = line[start + 1];
-
-  if (next === "[") {
-    let i = start + 2;
-    while (i < line.length) {
-      const ch = line.charCodeAt(i);
-      if (ch >= 0x40 && ch <= 0x7e) {
-        return i + 1;
-      }
-      i++;
-    }
-    return line.length;
-  }
-
-  if (next === "]") {
-    let i = start + 2;
-    while (i < line.length) {
-      if (line[i] === "\u0007") {
-        return i + 1;
-      }
-      if (line[i] === "\u001b" && line[i + 1] === "\\") {
-        return i + 2;
-      }
-      i++;
-    }
-    return line.length;
-  }
-
-  return Math.min(line.length, start + 2);
-}
-
 function truncateLine(line: string, maxWidth: number): string {
-  if (maxWidth <= 0) return "";
-
-  let output = "";
-  let width = 0;
-
-  for (let i = 0; i < line.length; ) {
-    if (line[i] === "\u001b") {
-      const end = skipAnsiSequence(line, i);
-      output += line.slice(i, end);
-      i = end;
-      continue;
-    }
-
-    if (width >= maxWidth) {
-      return output;
-    }
-
-    output += line[i];
-    width++;
-    i++;
-  }
-
-  return output;
+  // Delegate to pi-tui's width-aware truncation so our column math matches the
+  // renderer's `visibleWidth()` assertion exactly. The previous hand-rolled
+  // version counted every code unit as width 1, undercounting CJK/emoji
+  // (visible width 2) and leaving lines visibly wider than `maxWidth` — which
+  // made pi-tui throw a fatal "exceeds terminal width" error and crash the agent.
+  return truncateToWidth(line, maxWidth, "");
 }
 
 export function clearStatusLineUi(ctx: any): void {
