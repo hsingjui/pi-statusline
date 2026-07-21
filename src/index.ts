@@ -50,7 +50,7 @@ export default function (pi: ExtensionAPI) {
       return;
     }
 
-    const payload = await buildStatusLinePayload(ctx);
+    const payload = await buildStatusLinePayload(ctx, pi.getThinkingLevel?.());
     if (refreshId !== refreshToken) return;
 
     controller?.abort();
