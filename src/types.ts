@@ -21,6 +21,7 @@ export interface ClaudeLikeStatusLineInput {
   model: {
     id: string | null;
     display_name: string | null;
+    effort: string | null;
   };
   workspace: {
     current_dir: string;

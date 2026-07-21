@@ -54,7 +54,10 @@ function computeUsedPercentage(
   return fallbackPercent !== null ? Math.round(fallbackPercent) : null;
 }
 
-export async function buildStatusLinePayload(ctx: any): Promise<ClaudeLikeStatusLineInput> {
+export async function buildStatusLinePayload(
+  ctx: any,
+  thinkingLevel?: string,
+): Promise<ClaudeLikeStatusLineInput> {
   const contextUsage = asRecord(ctx.getContextUsage?.() ?? null);
   const model = asRecord(ctx.model ?? null);
   const sessionId = getPiSessionId(ctx);
@@ -98,6 +101,7 @@ export async function buildStatusLinePayload(ctx: any): Promise<ClaudeLikeStatus
         asString(model.displayName) ??
         asString(model.name) ??
         asString(model.id),
+      effort: thinkingLevel && thinkingLevel !== "off" ? thinkingLevel : null,
     },
     workspace: {
       current_dir: ctx.cwd,
